@@ -24,6 +24,26 @@ Calibrated, fair and explainable credit-risk scoring (probability of default) be
 | POST | `/api/v1/applications/decide` | Java | Lending decision with reason codes |
 | POST | `/v1/applications/score` | Python | Probability of default, grade and reason codes |
 | GET | `/v1/model/report` | Python | Model metrics, champion choice and fairness report |
+- **Real data from Kaggle**: a loader for the Credit Risk Dataset (`ml/credit_risk_data.py`). It does median imputation, ordinal loan grades and a renter flag. Age is used **only** for the fairness audit (applicants aged 40+ vs under 40) and never as a model feature. The training CLI reports AUC, KS, Brier and four-fifths-rule fairness on the real data
+
+## Train on real Kaggle data
+
+The tests and demos use built-in synthetic data, so everything runs offline. To train on the
+real Kaggle dataset [`laotse/credit-risk-dataset`](https://www.kaggle.com/datasets/laotse/credit-risk-dataset):
+
+**In GitHub Actions (no setup on your machine)**
+1. On kaggle.com open **Settings, API, Create New Token** (downloads `kaggle.json`).
+2. In this repository open **Settings, Secrets and variables, Actions** and add `KAGGLE_USERNAME`
+   and `KAGGLE_KEY` from that file.
+3. Open **Actions, Train on Kaggle data, Run workflow**. Metrics appear in the run summary and the
+   trained model is attached as an artifact.
+
+**Locally**
+```bash
+cd python
+uv sync --group data            # installs the Kaggle client
+uv run python -m creditrisk.ml.train --source kaggle --download --data data/raw --metrics metrics.json
+```
 
 
 ## Architecture

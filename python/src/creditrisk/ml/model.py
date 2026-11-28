@@ -24,6 +24,14 @@ REASON_CODES: dict[str, str] = {
     "employment_years": "R05 Short employment history",
     "loan_to_income": "R06 Loan amount high relative to income",
     "income_log": "R07 Insufficient income",
+    "loan_percent_income": "R06 Loan amount high relative to income",
+    "loan_int_rate": "R08 High interest rate for the risk grade",
+    "loan_grade_ordinal": "R09 Weak loan grade",
+    "prior_default": "R03 Previous default on file",
+    "cred_hist_length": "R04 Short credit history",
+    "emp_length": "R05 Short employment history",
+    "renter": "R11 No home ownership",
+    "log_income": "R07 Insufficient income",
 }
 
 GRADES = ((0.05, "A"), (0.10, "B"), (0.20, "C"), (0.35, "D"), (1.01, "E"))
@@ -44,9 +52,12 @@ class CreditModel:
     challenger: Any = None
     active: str = "champion"
     report: dict[str, float | str] = field(default_factory=dict)
+    feature_names: tuple[str, ...] = FEATURES
 
     @classmethod
-    def train(cls, x: np.ndarray, y: np.ndarray, seed: int = 11) -> CreditModel:
+    def train(
+        cls, x: np.ndarray, y: np.ndarray, seed: int = 11, feature_names: tuple[str, ...] = FEATURES
+    ) -> CreditModel:
         x_tr, x_val, y_tr, y_val = train_test_split(
             x, y, test_size=0.3, stratify=y, random_state=seed
         )
@@ -66,7 +77,10 @@ class CreditModel:
         promote = auc_chall > auc_champ + 0.005 and brier_chall <= brier_champ
         best = p_chall if promote else p_champ
         model = cls(
-            champion=champion, challenger=challenger, active="challenger" if promote else "champion"
+            champion=champion,
+            challenger=challenger,
+            active="challenger" if promote else "champion",
+            feature_names=feature_names,
         )
         model.report = {
             "active_model": model.active,
@@ -91,4 +105,9 @@ class CreditModel:
         coefs = self.champion.named_steps["logisticregression"].coef_[0]
         contributions = coefs * scaler.transform(row.reshape(1, -1))[0]
         order = np.argsort(-contributions)
-        return [REASON_CODES[FEATURES[i]] for i in order[:top_k] if contributions[i] > 0]
+        names = self.feature_names
+        return [
+            REASON_CODES.get(names[i], f"R99 {names[i]}")
+            for i in order[:top_k]
+            if contributions[i] > 0
+        ]
