@@ -21,6 +21,9 @@
 
 ## Train on real Kaggle data
 
+**Run it in the browser:** the public Kaggle notebook [Fair and Calibrated Credit-Risk Scoring](https://www.kaggle.com/code/saadshafi/fair-and-calibrated-credit-risk-scoring) trains on the real data with this
+repository's code and shows the results. Its source is in the `notebooks/` folder.
+
 The tests and demos use built-in synthetic data, so everything runs offline. To train on the
 real Kaggle dataset [`laotse/credit-risk-dataset`](https://www.kaggle.com/datasets/laotse/credit-risk-dataset):
 
